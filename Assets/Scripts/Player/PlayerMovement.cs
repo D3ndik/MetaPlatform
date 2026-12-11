@@ -12,12 +12,19 @@ namespace MetroPlatform
         [SerializeField] private float _jumpForce = 9f;
         [SerializeField] private LayerMask _jumpLayerMask;
         [SerializeField] private float _jumpTimeTotal = 0.15f;
+        [SerializeField] private float _inputBufferJumpTotal = 0.15f;
+        [SerializeField] private float _inputBufferJumpCounter;
+
+        [SerializeField] private float _coyoteTimeTotal = 0.1f; // дополнительное время прыжка
+        [SerializeField] private float _coyoteTimeCounter;
 
         // Serializing for debug purposes
         [Header("Inner Working")]
         [SerializeField] private float _moveHorizontal;
         // прыжок
-        private bool _canJump => Grounded();
+        [SerializeField]private bool _canJump;
+        [SerializeField]private bool _grounded;
+        [SerializeField]private Collider2D _groundHit;
         [SerializeField] private float _moveVertical;
         [SerializeField] private bool _jumping;
         [SerializeField] private float _jumpCounter;
@@ -28,7 +35,7 @@ namespace MetroPlatform
         [Header("Refs")]
         [SerializeField] private PlayerInput _playerInput;
         [SerializeField] private Rigidbody2D _rigidbody;
-        [SerializeField] private Transform _groundCheckT;
+        [SerializeField] private Collider2D _groundCheckColl;
 
         private void Awake()
         {
@@ -41,8 +48,12 @@ namespace MetroPlatform
         // Update is called once per frame
         private void Update()
         {
-            OnJump(_inputJump);
+            // Input
+            InputBufferJump(_inputJump);
+            OnJump(_inputBufferJumpCounter > 0);
 
+            _canJump = CanJump();
+            
             // время прыжка 
             if(_jumping)
             {
@@ -52,6 +63,40 @@ namespace MetroPlatform
                     _jumping = false;
                 }
             }
+        }
+
+        private void InputBufferJump(bool inputJump)
+        
+        {
+            if (inputJump)
+            
+            {
+                _inputBufferJumpCounter = _inputBufferJumpTotal;
+            }
+            else if (_inputBufferJumpCounter > 0)
+            
+            {
+                _inputBufferJumpCounter -= Time.deltaTime;
+            }
+        }
+
+        
+        private bool CanJump()
+        {
+            _grounded = Grounded();
+
+            if (_grounded)
+            
+            {
+                _coyoteTimeCounter = _coyoteTimeTotal;
+            }
+            else if (_coyoteTimeCounter > 0)
+            
+            {
+                _coyoteTimeCounter -= Time.deltaTime;
+            }
+
+            return  _coyoteTimeCounter > 0;
         }
 
         private void FixedUpdate()
@@ -98,10 +143,13 @@ namespace MetroPlatform
         //Checks
         private bool Grounded()
         {
-            RaycastHit2D raycastHit = Physics2D.Raycast(_groundCheckT.position,
-                Vector2.down, 0.05f, _jumpLayerMask);
+            //RaycastHit2D raycastHit = Physics2D.Raycast(_groundCheckT.position, Vector2.down, 0.05f, _jumpLayerMask);
 
-            Debug.DrawRay(_groundCheckT.position, Vector2.down, Color.cyan, 2f);
+            RaycastHit2D raycastHit = Physics2D.BoxCast(_groundCheckColl.bounds.center, _groundCheckColl.bounds.size, 0f, Vector2.down, 0.1f, _jumpLayerMask);
+            _groundHit = raycastHit.collider;
+
+            Debug.DrawRay(_groundCheckColl.bounds.center + new Vector3(-_groundCheckColl.bounds.extents.x, 0), 
+            Vector2.down * (_groundCheckColl.bounds.extents.y + 0.1f), Color.cyan);
 
             // если не равен null то произошло попадание
             return raycastHit.collider != null;
