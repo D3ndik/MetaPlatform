@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "MetaPlatform — копия.slnx",
+    "dotnet.defaultSolution": "MetaPlatform.slnx",
     "csharp-dev-tools.solutionViewer.selectedWorkspaceSolutions": ["MetaPlatform.slnx"]
 }

@@ -22,7 +22,6 @@ namespace MetroPlatform
 
         //CoyoteTime
         [SerializeField] private float _coyoteTimeTotal = 0.1f; // дополнительное время прыжка
-        [SerializeField] private float _coyoteTimeCounter;
 
         // Serializing for debug purposes
         [Header("Inner Working")]
@@ -53,6 +52,7 @@ namespace MetroPlatform
 
         private static readonly int AnimVelocityX = Animator.StringToHash("VelocityX");
         private static readonly int AnimJumping = Animator.StringToHash("Jumping");
+        private static readonly int AnimFalling = Animator.StringToHash("Falling");
 
         private void Awake()
         {
@@ -74,8 +74,15 @@ namespace MetroPlatform
             _timerCoyoteTime = new TimerCountdown(_coyoteTimeTotal, "_timerCoyoteTime");
 
             //Events
-            _timerJump.TimerStop += () => _timerFall.Start();
+            _timerJump.TimerStart += () => _animator.SetBool(AnimJumping, _timerJump.IsRunning);
+            _timerJump.TimerStop += () =>
+            {
+                _timerFall.Start();
+                _animator.SetBool(AnimJumping, _timerJump.IsRunning);
+                _animator.SetBool(AnimFalling, _timerFall.IsRunning);
+            };
             _timerFall.TimerStart += () => _jumpFallForceActing = 0f;
+            _timerFall.TimerStop += () => _animator.SetBool(AnimFalling, _timerFall.IsRunning);
 
             _timers = new List<TimerCountdown>(3) { _timerJump, _timerFall, _timerCoyoteTime };
         }
@@ -138,7 +145,6 @@ namespace MetroPlatform
         private void Animate()
         {
             _animator.SetFloat(AnimVelocityX, Mathf.Abs(_inputAxisX));
-            _animator.SetBool(AnimJumping, !_grounded);// пока в воздухе проигрывается анимация прыжка
         }
 
         private void Flip(float inputAxisX)
@@ -185,7 +191,6 @@ namespace MetroPlatform
         private void InputBufferJump(bool inputJump) //буфферизация прыжка
         {
             if (inputJump)
-            
             {
                 _inputBufferJumpCounter = _inputBufferJumpTotal;
             }
@@ -194,24 +199,18 @@ namespace MetroPlatform
                 _inputBufferJumpCounter -= Time.deltaTime;
             }
         }
-
         
         private bool CanJump() //проверка возможности прыжка
         {
             _grounded = Grounded();
 
             if (_grounded)
-            
             {
-                _coyoteTimeCounter = _coyoteTimeTotal;
-            }
-            else if (_coyoteTimeCounter > 0)
-            
-            {
-                _coyoteTimeCounter -= Time.deltaTime;
+                _timerCoyoteTime.Reset();
+                _timerCoyoteTime.Start();
             }
 
-            return  _coyoteTimeCounter > 0;
+            return _timerCoyoteTime.IsRunning && !_timerJump.IsRunning;
         }
 
         //Events

@@ -209,14 +209,32 @@ MonoBehaviour:
   _jumpFallAcceleration: 0.5
   _inputBufferJumpTotal: 0.15
   _inputBufferJumpCounter: 0
-  _coyoteTimeTotal: 0.1
-  _coyoteTimeCounter: 0
+  _coyoteTimeTotal: 0.35
   _moveHorizontal: 0
   _jumpFallForceActing: 0
   _canJump: 0
   _grounded: 0
   _groundHit: {fileID: 0}
   _moveVertical: 0
+  _timerJump:
+    Debugging: 0
+    Name: 
+    _timeTotal: 0
+    _timeCounter: 0
+    <IsRunning>k__BackingField: 0
+  _timerFall:
+    Debugging: 0
+    Name: 
+    _timeTotal: 0
+    _timeCounter: 0
+    <IsRunning>k__BackingField: 0
+  _timerCoyoteTime:
+    Debugging: 0
+    Name: 
+    _timeTotal: 0
+    _timeCounter: 0
+    <IsRunning>k__BackingField: 0
+  _timers: []
   _playerInput: {fileID: 7337450385874797449}
   _rigidbody: {fileID: 3497136997859478790}
   _groundCheckColl: {fileID: 3156521923696023066}
