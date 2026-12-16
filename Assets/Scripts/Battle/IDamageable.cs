@@ -2,6 +2,6 @@ namespace MetroPlatform
 {
     public interface IDamageable
     {
-        void ReceiveDamage();
+        void ReceiveDamage(float damage);
     }
 }

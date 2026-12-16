@@ -91,17 +91,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 380cb8003be611248b5f66d6c1e4e3b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MetroPlatform.PlayerAttack
-  _distance: 0.5
+  _distance: 1.25
   _contactFilter:
     useTriggers: 0
-    useLayerMask: 0
+    useLayerMask: 1
     useDepth: 0
     useOutsideDepth: 0
     useNormalAngle: 0
     useOutsideNormalAngle: 0
     layerMask:
       serializedVersion: 2
-      m_Bits: 0
+      m_Bits: 1048576
     minDepth: 0
     maxDepth: 0
     minNormalAngle: 0
@@ -109,6 +109,7 @@ MonoBehaviour:
   _collider: {fileID: 3439058379858324710}
   _playerInput: {fileID: 7337450385874797449}
   _animator: {fileID: 2820101304037049667}
+  _attackLogicMelee: {fileID: 11400000, guid: 304793cd093dc604abf1766205b646a8, type: 2}
 --- !u!1 &2032004626943340008
 GameObject:
   m_ObjectHideFlags: 0
@@ -376,6 +377,7 @@ GameObject:
   - component: {fileID: 4270839849738094951}
   - component: {fileID: 4722780452986055456}
   - component: {fileID: 2820101304037049667}
+  - component: {fileID: 5268226084232619028}
   m_Layer: 22
   m_Name: Visuals
   m_TagString: Untagged
@@ -479,3 +481,16 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5268226084232619028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3538448410319488778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfb6ea69ab8cdf24c9db6a784cebed06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MetroPlatform.AnimEventCatcher
+  _playerAttack: {fileID: 4899032914901925584}

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace MetroPlatform
@@ -12,10 +11,9 @@ namespace MetroPlatform
         [SerializeField] private Collider2D _collider;
         [SerializeField] private PlayerInput _playerInput;
         [SerializeField] private Animator _animator;
+        [SerializeField] private AttackLogicMelee _attackLogicMelee;
 
         private bool _inputAttack => _playerInput.InputAttack;
-
-        private static readonly int AnimAttack = Animator.StringToHash("AttackPunch");
 
         private void Awake()
         {
@@ -26,18 +24,12 @@ namespace MetroPlatform
         private void Update()
         {
             if (_inputAttack)
-            {
-                _animator.SetTrigger(AnimAttack);
+                _animator.SetTrigger(_attackLogicMelee.AnimAttackParamHash);
+        }
 
-                Vector2 castDir = transform.TransformDirection(Vector2.right);
-                var raycastHits = new List<RaycastHit2D>();
-                _collider.Cast(castDir, _contactFilter, raycastHits, _distance);
-
-                foreach (var hit in raycastHits)
-                {
-                    Debug.Log("");
-                }
-            }
+        public void Attack()
+        {
+            _attackLogicMelee.Attack(_collider, _contactFilter, _distance);
         }
     }
 }
