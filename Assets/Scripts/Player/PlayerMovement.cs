@@ -36,6 +36,11 @@ namespace MetroPlatform
         [SerializeField] private PlayerInput _playerInput;
         [SerializeField] private Rigidbody2D _rigidbody;
         [SerializeField] private Collider2D _groundCheckColl;
+        [SerializeField] private Transform _visuals;
+        [SerializeField] private Animator _animator;
+
+        private static readonly int AnimVelocityX = Animator.StringToHash("VelocityX");
+        private static readonly int AnimJumping = Animator.StringToHash("Jumping");
 
         private void Awake()
         {
@@ -43,6 +48,8 @@ namespace MetroPlatform
                 _rigidbody = GetComponent<Rigidbody2D>();
             if (_playerInput == null)
                 _playerInput = GetComponent<PlayerInput>();
+            if (_animator == null)
+                _animator = _visuals.GetComponent<Animator>();
         }
 
         // Update is called once per frame
@@ -53,9 +60,9 @@ namespace MetroPlatform
             OnJump(_inputBufferJumpCounter > 0);
 
             _canJump = CanJump();
-            
+
             // время прыжка 
-            if(_jumping)
+            if (_jumping)
             {
                 _jumpCounter -= Time.deltaTime;
                 if (_jumpCounter <= 0)
@@ -63,10 +70,60 @@ namespace MetroPlatform
                     _jumping = false;
                 }
             }
+
+            Animate();
+            Flip(_inputAxisX);
         }
 
-        private void InputBufferJump(bool inputJump)
+        private void FixedUpdate()
+        {
+            // ходьба и бег
+            _moveHorizontal = FixedMove(_inputAxisX);
+
+            //прыжок
+            _moveVertical = FixedJump(_jumping);
+
+            //Finally uisng forces
+            _rigidbody.linearVelocity = new Vector2(_moveHorizontal, _moveVertical); //Vector2.right;
+        }
+
+        // Visuals
+        private void Animate()
+        {
+            _animator.SetFloat(AnimVelocityX, Mathf.Abs(_inputAxisX));
+            _animator.SetBool(AnimJumping, !_grounded);// пока в воздухе проигрывается анимация прыжка
+        }
+
+        private void Flip(float inputAxisX)
+        {
+            // если бежит на право то мы не поворачиваем персонажа
+            if (inputAxisX >= 0f)
+                transform.localEulerAngles = Vector3.zero;
+            else
+                // иначе поворачиваем его на 180, т.е. на лево
+                transform.localEulerAngles = new Vector3(0f, -180f, 0f);
+        }
+
+        /// <summary>
+        /// ходьба и бег
+        /// </summary>
+        /// <param name="InputAxisX"></param>
+        private float FixedMove(float InputAxisX) //горизонтальное движение
+        {
+            return InputAxisX * _walkSpeed;
+        }
+
+            private float FixedJump(bool jumping) //вертикальное движение/прыжок
+        {
+            if (jumping)
+            {
+                return _jumpForce;
+            }
+            // возвращаем значение по умолчанию или если не было jumping
+            return 0f;
+        }
         
+        private void InputBufferJump(bool inputJump) //буфферизация прыжка
         {
             if (inputJump)
             
@@ -74,14 +131,13 @@ namespace MetroPlatform
                 _inputBufferJumpCounter = _inputBufferJumpTotal;
             }
             else if (_inputBufferJumpCounter > 0)
-            
             {
                 _inputBufferJumpCounter -= Time.deltaTime;
             }
         }
 
         
-        private bool CanJump()
+        private bool CanJump() //проверка возможности прыжка
         {
             _grounded = Grounded();
 
@@ -99,39 +155,8 @@ namespace MetroPlatform
             return  _coyoteTimeCounter > 0;
         }
 
-        private void FixedUpdate()
-        {
-            // ходьба и бег
-            _moveHorizontal = FixedMove(_inputAxisX);
-
-            //прыжок
-            _moveVertical = FixedJump(_jumping);
-
-            //Finally uisng forces
-            _rigidbody.linearVelocity = new Vector2(_moveHorizontal, _moveVertical); //Vector2.right;
-        }
-        
-        /// <summary>
-        /// ходьба и бег
-        /// </summary>
-        /// <param name="InputAxisX"></param>
-        private float FixedMove(float InputAxisX)
-        {
-            return InputAxisX * _walkSpeed;
-        }
-
-        private float FixedJump(bool jumping)
-        {
-            if (jumping)
-            {
-                return _jumpForce;
-            }
-            // возвращаем значение по умолчанию или если не было jumping
-            return 0f;
-        }
-
         //Events
-        private void OnJump(bool inputJump)
+        private void OnJump(bool inputJump) //запуск прыжка
         {
             if (inputJump && _canJump)
             {
@@ -141,7 +166,7 @@ namespace MetroPlatform
         }
 
         //Checks
-        private bool Grounded()
+        private bool Grounded() //проверка поверхности под персонажем
         {
             //RaycastHit2D raycastHit = Physics2D.Raycast(_groundCheckT.position, Vector2.down, 0.05f, _jumpLayerMask);
 
