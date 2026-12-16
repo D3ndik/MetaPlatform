@@ -149,11 +149,12 @@ namespace MetroPlatform
 
         private void Flip(float inputAxisX)
         {
-            // если бежит на право то мы не поворачиваем персонажа
-            if (inputAxisX >= 0f)
+            if (inputAxisX == 0f)
+                return;
+
+            if (inputAxisX > 0f)
                 transform.localEulerAngles = Vector3.zero;
             else
-                // иначе поворачиваем его на 180, т.е. на лево
                 transform.localEulerAngles = new Vector3(0f, -180f, 0f);
         }
 
