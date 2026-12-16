@@ -1,4 +1,4 @@
-using System.Runtime.Serialization;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MetroPlatform
@@ -10,32 +10,49 @@ namespace MetroPlatform
 
         [Header("Jump Settings")]
         [SerializeField] private float _jumpForce = 9f;
-        [SerializeField] private LayerMask _jumpLayerMask;
         [SerializeField] private float _jumpTimeTotal = 0.15f;
+        [SerializeField] private LayerMask _jumpLayerMask;
+
+        //Fall
+        [SerializeField] private float _jumpFallAcceleration = 0.3f;
+
+        //Input Buffer
         [SerializeField] private float _inputBufferJumpTotal = 0.15f;
         [SerializeField] private float _inputBufferJumpCounter;
 
+        //CoyoteTime
         [SerializeField] private float _coyoteTimeTotal = 0.1f; // дополнительное время прыжка
         [SerializeField] private float _coyoteTimeCounter;
 
         // Serializing for debug purposes
         [Header("Inner Working")]
         [SerializeField] private float _moveHorizontal;
+
         // прыжок
+        [SerializeField] private float _jumpFallForceActing;
         [SerializeField]private bool _canJump;
         [SerializeField]private bool _grounded;
         [SerializeField]private Collider2D _groundHit;
         [SerializeField] private float _moveVertical;
-        [SerializeField] private bool _jumping;
-        [SerializeField] private float _jumpCounter;
 
         private float _inputAxisX => _playerInput.InputAxisX;
         private bool _inputJump => _playerInput.InputJump;
+    
+        // Timers
+        [SerializeField] private TimerCountdown _timerJump;
+        [SerializeField] private TimerCountdown _timerFall;
+        [SerializeField] private TimerCountdown _timerCoyoteTime;
+        [SerializeField] private List<TimerCountdown> _timers; // лист таймеров
 
         [Header("Refs")]
         [SerializeField] private PlayerInput _playerInput;
         [SerializeField] private Rigidbody2D _rigidbody;
         [SerializeField] private Collider2D _groundCheckColl;
+        [SerializeField] private Transform _visuals;
+        [SerializeField] private Animator _animator;
+
+        private static readonly int AnimVelocityX = Animator.StringToHash("VelocityX");
+        private static readonly int AnimJumping = Animator.StringToHash("Jumping");
 
         private void Awake()
         {
@@ -43,6 +60,24 @@ namespace MetroPlatform
                 _rigidbody = GetComponent<Rigidbody2D>();
             if (_playerInput == null)
                 _playerInput = GetComponent<PlayerInput>();
+            if (_animator == null)
+                _animator = _visuals.GetComponent<Animator>();
+
+            InitializeTimers();
+        }
+
+        private void InitializeTimers()
+        {
+            _timerJump = new TimerCountdown(_jumpTimeTotal, "_timerJump");
+            _timerJump.Debugging = true;
+            _timerFall = new TimerCountdown(999f, "_timerFall");//падаем 999 сек
+            _timerCoyoteTime = new TimerCountdown(_coyoteTimeTotal, "_timerCoyoteTime");
+
+            //Events
+            _timerJump.TimerStop += () => _timerFall.Start();
+            _timerFall.TimerStart += () => _jumpFallForceActing = 0f;
+
+            _timers = new List<TimerCountdown>(3) { _timerJump, _timerFall, _timerCoyoteTime };
         }
 
         // Update is called once per frame
@@ -53,20 +88,101 @@ namespace MetroPlatform
             OnJump(_inputBufferJumpCounter > 0);
 
             _canJump = CanJump();
-            
-            // время прыжка 
-            if(_jumping)
+
+            //Timers (updated every frame)
+            UpdateTimers();
+
+            //Visuals
+            Animate();
+            Flip(_inputAxisX);
+        }
+
+        private void UpdateTimers()
+        {
+            foreach (var timer in _timers)
             {
-                _jumpCounter -= Time.deltaTime;
-                if (_jumpCounter <= 0)
+                if (timer.IsRunning)
                 {
-                    _jumping = false;
+                    Debug.Log($"Timer {timer.Name} is Running");
+                    timer.Tick(Time.deltaTime);
                 }
             }
         }
 
-        private void InputBufferJump(bool inputJump)
+        private void FixedUpdate()
+        {
+            // ходьба и бег
+            _moveHorizontal = FixedMove(_inputAxisX);
+
+            //Jump
+            if (_timerJump.IsRunning)
+            {
+                _moveVertical = FixedJump();
+                Debug.Log($"_moveVertical {_moveVertical}");
+            }
+            //Fall
+            else if (_timerFall.IsRunning)
+            {
+                _moveVertical = FixedFall();
+                Debug.Log($"_moveVertical {_moveVertical}");
+            }
+
+            //Проверяем, нужно ли изменить состояние персонажа
+            ChangeTimersState();
+
+            //Finally uisng forces
+            _rigidbody.linearVelocity = new Vector2(_moveHorizontal, _moveVertical); //Vector2.right;
+        }
+
+        // Visuals
+        private void Animate()
+        {
+            _animator.SetFloat(AnimVelocityX, Mathf.Abs(_inputAxisX));
+            _animator.SetBool(AnimJumping, !_grounded);// пока в воздухе проигрывается анимация прыжка
+        }
+
+        private void Flip(float inputAxisX)
+        {
+            // если бежит на право то мы не поворачиваем персонажа
+            if (inputAxisX >= 0f)
+                transform.localEulerAngles = Vector3.zero;
+            else
+                // иначе поворачиваем его на 180, т.е. на лево
+                transform.localEulerAngles = new Vector3(0f, -180f, 0f);
+        }
+
+        /// <summary>
+        /// ходьба и бег
+        /// </summary>
+        /// <param name="InputAxisX"></param>
+        private float FixedMove(float InputAxisX) //горизонтальное движение
+        {
+            return InputAxisX * _walkSpeed;
+        }
+
+        private void ChangeTimersState()
+        {   
+            //Stop
+            if (_timerFall.IsRunning && _grounded)
+                _timerFall.Stop();
+            //Stop jumping if grounded
+            if (_timerJump.IsRunning && _grounded && _timerJump.Progress > 0.3f)
+                _timerJump.Stop();
+        }
+
+        private float FixedJump()
+        {
+            return _jumpForce * _timerJump.ProgressReversed;
+        }
+
+        private float FixedFall()
+        {
+            //-=ускорение падения
+            _jumpFallForceActing -= _jumpFallAcceleration;
+            return _jumpFallForceActing;
+        }
         
+        private void InputBufferJump(bool inputJump) //буфферизация прыжка
         {
             if (inputJump)
             
@@ -74,14 +190,13 @@ namespace MetroPlatform
                 _inputBufferJumpCounter = _inputBufferJumpTotal;
             }
             else if (_inputBufferJumpCounter > 0)
-            
             {
                 _inputBufferJumpCounter -= Time.deltaTime;
             }
         }
 
         
-        private bool CanJump()
+        private bool CanJump() //проверка возможности прыжка
         {
             _grounded = Grounded();
 
@@ -99,49 +214,15 @@ namespace MetroPlatform
             return  _coyoteTimeCounter > 0;
         }
 
-        private void FixedUpdate()
-        {
-            // ходьба и бег
-            _moveHorizontal = FixedMove(_inputAxisX);
-
-            //прыжок
-            _moveVertical = FixedJump(_jumping);
-
-            //Finally uisng forces
-            _rigidbody.linearVelocity = new Vector2(_moveHorizontal, _moveVertical); //Vector2.right;
-        }
-        
-        /// <summary>
-        /// ходьба и бег
-        /// </summary>
-        /// <param name="InputAxisX"></param>
-        private float FixedMove(float InputAxisX)
-        {
-            return InputAxisX * _walkSpeed;
-        }
-
-        private float FixedJump(bool jumping)
-        {
-            if (jumping)
-            {
-                return _jumpForce;
-            }
-            // возвращаем значение по умолчанию или если не было jumping
-            return 0f;
-        }
-
         //Events
-        private void OnJump(bool inputJump)
+        private void OnJump(bool inputJump) //запуск прыжка
         {
-            if (inputJump && _canJump)
-            {
-                _jumping = true;
-                _jumpCounter = _jumpTimeTotal;
-            }
+            if (inputJump && _canJump && !_timerJump.IsRunning)
+                _timerJump.Start(_jumpTimeTotal);
         }
 
         //Checks
-        private bool Grounded()
+        private bool Grounded() //проверка поверхности под персонажем
         {
             //RaycastHit2D raycastHit = Physics2D.Raycast(_groundCheckT.position, Vector2.down, 0.05f, _jumpLayerMask);
 
