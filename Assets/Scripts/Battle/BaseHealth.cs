@@ -16,8 +16,8 @@ namespace MetroPlatform
         {
             _currentHealth.HitPoints = _healthStats.MaxHealth.HitPoints;
         }
-
-        public void ReceiveDamage(float damage)
+        //метод получения урона
+        public void ReceiveDamage(float damage)// метод реализующий контракт с интерейсом IDamageable
         {
             if (Debugging)
                 Debug.Log($"BaseHealth ReceiveDamage damage {damage}", this);

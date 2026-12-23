@@ -13,25 +13,27 @@ namespace MetroPlatform
         [SerializeField] private float _timeCounter; // сколько осталось времени
 
         [field: SerializeField] public bool IsRunning { get; private set; }
-        public bool IsFinished => _timeCounter <= 0f;
-        public float Progress => 1f - (_timeCounter / _timeTotal);
-        public float ProgressReversed => _timeCounter / _timeTotal;
-
+        public bool IsFinished => _timeCounter <= 0f; // закончилось время
+        public float Progress => 1f - (_timeCounter / _timeTotal);//доля прошедшего времени
+        public float ProgressReversed => _timeCounter / _timeTotal;//доля оставшегося
+        //события запувка и остановки таймера
         public event Action TimerStart = delegate { };
         public event Action TimerStop = delegate { };
 
-        public TimerCountdown(float timeTotal, string name = "")
+        public TimerCountdown(float timeTotal, string name = "")//Конструктор — специальный член класса,
+        // вызываемый при создании его экземпляра и предназначенный для первоначальной инициализации объекта 
         {
-            _timeTotal = timeTotal;
-            Name = name;
+            _timeTotal = timeTotal;//длительность
+            Name = name;//имя
         }
 
-        public void Start(float newTimeTotal)
+        public void Start(float newTimeTotal)//Перегрузка методов — возможность объявить
+        // несколько методов с одинаковым именем, но разными списками параметров в одном классе.
         {
-            _timeTotal = newTimeTotal;
-            Start();
+            _timeTotal = newTimeTotal;//заменяем длительность
+            Start();//вызываем 2 старт без параметров
         }
-
+        //включаем таймер и сообщаем подписчикам
         public void Start()
         {
             if (Debugging)
@@ -44,11 +46,11 @@ namespace MetroPlatform
             // если таймер не идёт, то мы его запускаем
             if (!IsRunning)
             {
-                IsRunning = true;
-                TimerStart.Invoke();
+                IsRunning = true;//включаем
+                TimerStart.Invoke();//сообщаем подписчикам
             }
         }
-
+        //остановка таймера и уведомление об этом подписчиков
         public void Stop()
         {
             if (Debugging)
@@ -67,12 +69,12 @@ namespace MetroPlatform
         // цикл обновления таймера
         public void Tick(float deltaTime)
         {
-            if (IsRunning && _timeCounter > 0f)
+            if (IsRunning && _timeCounter > 0f)//запущен ли таймер и осталось ли время
             {
-                _timeCounter -= deltaTime;
+                _timeCounter -= deltaTime;//время - длительность прошедшего кадра
             }
 
-            if (IsRunning && _timeCounter < 0f)
+            if (IsRunning && _timeCounter < 0f)//если работает и время отриц
             {
                 Stop();
             }

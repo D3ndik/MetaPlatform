@@ -93,32 +93,32 @@ namespace MetroPlatform
         private void Update()
         {
             // Input
-            InputBufferJump(_inputJump);
-            OnJump(_inputBufferJumpCounter > 0);
+            InputBufferJump(_inputJump);//временное сохранение нажатия прыжка
+            OnJump(_inputBufferJumpCounter > 0);//true если вермя нажатия прыжка ещё не истекло, иначен запускаем прыжок
 
-            _canJump = CanJump();
+            _canJump = CanJump();// проверка на то можем ли прыгнуть
 
             //Timers (updated every frame)
-            UpdateTimers();
+            UpdateTimers();//обновляем все запущенные таймеры
 
             //Visuals
-            Animate();
-            Flip(_inputAxisX);
+            Animate();//установка параметра горизонтального движения в аниматоре
+            Flip(_inputAxisX);//разворот персонажа в зависимости от направления ввода
         }
 
         private void UpdateTimers()
         {
-            foreach (var timer in _timers)
+            foreach (var timer in _timers)// для каждого таймера
             {
                 if (timer.IsRunning)
                 {
                     CondDebugLog($"Timer {timer.Name} is Running");
-                    timer.Tick(Time.deltaTime);
+                    timer.Tick(Time.deltaTime);// вычитаем время прошедшего кадра
                 }
             }
         }
 
-        private void FixedUpdate()
+        private void FixedUpdate()//через опр вермя
         {
             // ходьба и бег
             _moveHorizontal = FixedMove(_inputAxisX);
@@ -146,7 +146,7 @@ namespace MetroPlatform
         // Visuals
         private void Animate()
         {
-            _animator.SetFloat(AnimVelocityX, Mathf.Abs(_inputAxisX));
+            _animator.SetFloat(AnimVelocityX, Mathf.Abs(_inputAxisX));//передаём модуль значения ввода в аниматор
         }
 
         private void Flip(float inputAxisX)
@@ -157,7 +157,7 @@ namespace MetroPlatform
             if (inputAxisX > 0f)
                 transform.localEulerAngles = Vector3.zero;
             else
-                transform.localEulerAngles = new Vector3(0f, -180f, 0f);
+                transform.localEulerAngles = new Vector3(0f, -180f, 0f);// поворот по y на -180 градусов
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace MetroPlatform
 
         private float FixedJump()
         {
-            return _jumpForce * _timerJump.ProgressReversed;
+            return _jumpForce * _timerJump.ProgressReversed;//вертикальное ослабление
         }
 
         private float FixedFall()
@@ -191,13 +191,13 @@ namespace MetroPlatform
             return _jumpFallForceActing;
         }
         
-        private void InputBufferJump(bool inputJump) //буфферизация прыжка
+        private void InputBufferJump(bool inputJump) //временное хранение нажатия прыжка
         {
             if (inputJump)
             {
-                _inputBufferJumpCounter = _inputBufferJumpTotal;
+                _inputBufferJumpCounter = _inputBufferJumpTotal;// запуск таймера на 0.15сек
             }
-            else if (_inputBufferJumpCounter > 0)
+            else if (_inputBufferJumpCounter > 0)//если время идёт
             {
                 _inputBufferJumpCounter -= Time.deltaTime;
             }

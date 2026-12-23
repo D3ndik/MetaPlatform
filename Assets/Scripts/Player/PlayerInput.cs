@@ -12,12 +12,12 @@ namespace MetroPlatform
         {
         
         }
-
+        // вызываем каждый кадр и считываем ввод
         private void Update()
         {
-            InputAxisX = Input.GetAxisRaw("Horizontal");
-            InputJump = Input.GetButtonDown("Jump");
-            InputAttack = Input.GetMouseButtonDown(0);
+            InputAxisX = Input.GetAxisRaw("Horizontal");//считываение горизонтальной оси без сглаживания -1 0 1 
+            InputJump = Input.GetButtonDown("Jump");//проверка нажатия прыжка
+            InputAttack = Input.GetMouseButtonDown(0);//проверка нажатия лкм
         }
     }
 }

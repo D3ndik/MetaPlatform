@@ -15,12 +15,13 @@ namespace MetroPlatform
             if (Debugging)
                 Debug.Log("Spikes OnTriggerEnter2D");
 
-            var damageable = other.GetComponent<IDamageable>();
-            if (damageable != null)
+            var damageable = other.GetComponent<IDamageable>();//ищем на вошедшем компоненте интерфейс IDamageable
+            if (damageable != null)//его можно ранить?
             {
                 if (Debugging)
+                    //получает фактический тип объекта, преобразует его в строку
                     Debug.Log($"Spikes damageable: {damageable.GetType().ToString()}");
-                damageable.ReceiveDamage(_damage);
+                damageable.ReceiveDamage(_damage);//да, наносим 10 урона 
             }
         }
     }

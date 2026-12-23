@@ -14,7 +14,7 @@ namespace MetroPlatform
         [SerializeField] private AttackLogicMelee _attackLogicMelee;
 
         private bool _inputAttack => _playerInput.InputAttack;
-
+        //поиск компонента сначала на объекте пото на родителе
         private void Awake()
         {
             if (_playerInput == null)
@@ -24,12 +24,13 @@ namespace MetroPlatform
         private void Update()
         {
             if (_inputAttack)
-                _animator.SetTrigger(_attackLogicMelee.AnimAttackParamHash);
+                _animator.SetTrigger(_attackLogicMelee.AnimAttackParamHash);//хеш имени параметра из ассета
+                //устанавливаемтриггер анимацию атаки
         }
-
+        //метод который вызывается из AnimEventCatcher.AnimEvent()
         public void Attack()
         {
-            _attackLogicMelee.Attack(_collider, _contactFilter, _distance);
+            _attackLogicMelee.Attack(_collider, _contactFilter, _distance);//область удара, фильтр контакта, дистанция
         }
     }
 }
