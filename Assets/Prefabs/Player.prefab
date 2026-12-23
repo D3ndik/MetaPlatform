@@ -201,6 +201,7 @@ GameObject:
   - component: {fileID: 3497136997859478790}
   - component: {fileID: 3622500577001716117}
   - component: {fileID: 7337450385874797449}
+  - component: {fileID: 480586685471734310}
   m_Layer: 22
   m_Name: Player
   m_TagString: Untagged
@@ -224,6 +225,7 @@ Transform:
   - {fileID: 5269922025178732047}
   - {fileID: 4270839849738094951}
   - {fileID: 2301119038876371623}
+  - {fileID: 4399238488965937514}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &689737884806974107
@@ -311,6 +313,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 584c92b11b01f0c4c9e7b8a0ee0d392a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  Debugging: 0
   _walkSpeed: 6
   _jumpForce: 18
   _jumpTimeTotal: 0.35
@@ -366,6 +369,26 @@ MonoBehaviour:
   InputAxisX: 0
   InputJump: 0
   InputAttack: 0
+--- !u!114 &480586685471734310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2495630243379691467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92542957f2f2ae445b9b788c1402dd78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MetroPlatform.BaseHealth
+  Debugging: 1
+  _currentHealth:
+    HitPoints: 100
+    ResistancePhysical: 0
+  _healthStats: {fileID: 11400000, guid: bb7267a12c716734c81606cad5a04c8d, type: 2}
+  OnDie:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &3538448410319488778
 GameObject:
   m_ObjectHideFlags: 0
@@ -491,6 +514,37 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bfb6ea69ab8cdf24c9db6a784cebed06, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MetroPlatform.AnimEventCatcher
   _playerAttack: {fileID: 4899032914901925584}
+--- !u!1 &7271274338753609560
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4399238488965937514}
+  m_Layer: 0
+  m_Name: CameraTarget
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4399238488965937514
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7271274338753609560}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.14, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6205975237259624458}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

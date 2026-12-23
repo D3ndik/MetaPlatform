@@ -41,5 +41,20 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background
+    uniqueID: 2261313183
+    locked: 0
+  - name: Middle
+    uniqueID: 3070043309
+    locked: 0
+  - name: Foreground
+    uniqueID: 1672256087
+    locked: 0
+  - name: Char_Inter
+    uniqueID: 3360503688
+    locked: 0
+  - name: Spells
+    uniqueID: 4036971707
+    locked: 0
   m_RenderingLayers:
   - Default

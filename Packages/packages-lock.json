@@ -136,6 +136,15 @@
       },
       "url": "https://packages.unity.com"
     },
+    "com.unity.cinemachine": {
+      "version": "file:com.unity.cinemachine-3.1.6.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {
+        "com.unity.splines": "2.0.0",
+        "com.unity.modules.imgui": "1.0.0"
+      }
+    },
     "com.unity.collab-proxy": {
       "version": "2.14.0",
       "depth": 0,
@@ -281,6 +290,13 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
+    "com.unity.settings-manager": {
+      "version": "2.1.2",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://packages.unity.com"
+    },
     "com.unity.shadergraph": {
       "version": "17.3.0",
       "depth": 1,
@@ -288,6 +304,16 @@
       "dependencies": {
         "com.unity.render-pipelines.core": "17.3.0",
         "com.unity.searcher": "4.9.5"
+      }
+    },
+    "com.unity.splines": {
+      "version": "file:com.unity.splines-2.8.2.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {
+        "com.unity.settings-manager": "1.0.3",
+        "com.unity.mathematics": "1.2.1",
+        "com.unity.modules.imgui": "1.0.0"
       }
     },
     "com.unity.test-framework": {

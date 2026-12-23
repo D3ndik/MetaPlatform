@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MetroPlatform
 {
-    public class PlayerMovement : MonoBehaviour
+    public class PlayerMovement : DebuggableMonoBehaviour
     {
         [Header("Movement Settings")]
         [SerializeField] private float _walkSpeed = 6f;
@@ -68,23 +68,25 @@ namespace MetroPlatform
 
         private void InitializeTimers()
         {
-            _timerJump = new TimerCountdown(_jumpTimeTotal, "_timerJump");
-            _timerJump.Debugging = true;
-            _timerFall = new TimerCountdown(999f, "_timerFall");//падаем 999 сек
-            _timerCoyoteTime = new TimerCountdown(_coyoteTimeTotal, "_timerCoyoteTime");
+            _timerJump = new TimerCountdown(_jumpTimeTotal, "_timerJump"); //создаём экземпляр класса TimerCountdown и передаём ему длительность и имя
+            if (Debugging)
+                _timerJump.Debugging = true;
+            _timerFall = new TimerCountdown(999f, "_timerFall");//таймер падения на 999сек, пока не остановим
+            _timerCoyoteTime = new TimerCountdown(_coyoteTimeTotal, "_timerCoyoteTime");// таймер на прыжок после схода с платформы
 
             //Events
-            _timerJump.TimerStart += () => _animator.SetBool(AnimJumping, _timerJump.IsRunning);
+            _timerJump.TimerStart += () => _animator.SetBool(AnimJumping, _timerJump.IsRunning);//подписка на событие для включения аним прыжка
+            //падение
             _timerJump.TimerStop += () =>
             {
                 _timerFall.Start();
-                _animator.SetBool(AnimJumping, _timerJump.IsRunning);
-                _animator.SetBool(AnimFalling, _timerFall.IsRunning);
+                _animator.SetBool(AnimJumping, _timerJump.IsRunning);//остановка аним прыжка
+                _animator.SetBool(AnimFalling, _timerFall.IsRunning);//включение аним падения
             };
-            _timerFall.TimerStart += () => _jumpFallForceActing = 0f;
-            _timerFall.TimerStop += () => _animator.SetBool(AnimFalling, _timerFall.IsRunning);
+            _timerFall.TimerStart += () => _jumpFallForceActing = 0f;//обнуляем скорость падения
+            _timerFall.TimerStop += () => _animator.SetBool(AnimFalling, _timerFall.IsRunning);//останавливаем падение
 
-            _timers = new List<TimerCountdown>(3) { _timerJump, _timerFall, _timerCoyoteTime };
+            _timers = new List<TimerCountdown>(3) { _timerJump, _timerFall, _timerCoyoteTime };//лист из таймеров
         }
 
         // Update is called once per frame
@@ -110,7 +112,7 @@ namespace MetroPlatform
             {
                 if (timer.IsRunning)
                 {
-                    Debug.Log($"Timer {timer.Name} is Running");
+                    CondDebugLog($"Timer {timer.Name} is Running");
                     timer.Tick(Time.deltaTime);
                 }
             }
@@ -125,13 +127,13 @@ namespace MetroPlatform
             if (_timerJump.IsRunning)
             {
                 _moveVertical = FixedJump();
-                Debug.Log($"_moveVertical {_moveVertical}");
+                CondDebugLog($"_moveVertical {_moveVertical}");
             }
             //Fall
             else if (_timerFall.IsRunning)
             {
                 _moveVertical = FixedFall();
-                Debug.Log($"_moveVertical {_moveVertical}");
+                CondDebugLog($"_moveVertical {_moveVertical}");
             }
 
             //Проверяем, нужно ли изменить состояние персонажа

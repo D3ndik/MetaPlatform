@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MetroPlatform
 {
     [CreateAssetMenu(fileName = "AttackLogicMelee new", menuName = "Scriptable Objects/AttackLogicMelee")]
-    public class AttackLogicMelee : ScriptableObject
+    public class AttackLogicMelee : DebuggableScriptableObject
     {
         [SerializeField] public float Damage = 5f;
         [HideInInspector] public int AnimAttackParamHash;
@@ -23,7 +23,7 @@ namespace MetroPlatform
 
             foreach (var hit in raycastHits)
             {
-                Debug.Log($"PlayerAttack.Attack hit: {hit.transform.name}");
+                CondDebugLog($"PlayerAttack.Attack hit: {hit.transform.name}");
                 if (hit.transform.TryGetComponent<IDamageable>(out var dmgTarget))
                     dmgTarget.ReceiveDamage(Damage);
             }
